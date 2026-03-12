@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:">
+  <title>Lingula</title>
+  <link rel="stylesheet" href="styles/main.css">
+  <link rel="stylesheet" href="styles/sidebar.css">
+  <link rel="stylesheet" href="styles/glyph-editor.css">
+  <link rel="stylesheet" href="styles/text-editor.css">
+</head>
+<body>
+  <div id="app">
+    <nav id="sidebar"></nav>
+    <main id="content">
+      <div id="view-container"></div>
+    </main>
+  </div>
+
+  <!-- Modal container -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div id="modal-container" class="modal-container"></div>
+  </div>
+
+  <!-- Toast container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Context menu container -->
+  <div id="context-menu" class="context-menu hidden"></div>
+
+  <script src="components/modal.js"></script>
+  <script src="components/toast.js"></script>
+  <script src="components/context-menu.js"></script>
+  <script src="components/sidebar.js"></script>
+  <script src="views/home.js"></script>
+  <script src="views/language-settings.js"></script>
+  <script src="views/alphabet.js"></script>
+  <script src="views/fonts.js"></script>
+  <script src="views/glyph-editor-canvas.js"></script>
+  <script src="views/glyph-editor-vector.js"></script>
+  <script src="views/keyboard-mapper.js"></script>
+  <script src="views/pronunciation.js"></script>
+  <script src="views/grammar.js"></script>
+  <script src="views/vocabulary.js"></script>
+  <script src="views/text-editor.js"></script>
+  <script src="views/translator.js"></script>
+  <script src="views/spellchecker.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

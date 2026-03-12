@@ -1,0 +1,200 @@
+/* === Glyph Editor === */
+.glyph-editor-container {
+  display: flex;
+  gap: 16px;
+  height: calc(100vh - 160px);
+}
+
+.glyph-editor-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.glyph-editor-sidebar {
+  width: 240px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  overflow-y: auto;
+}
+
+/* Canvas / SVG area */
+.glyph-canvas-wrapper {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  position: relative;
+  overflow: hidden;
+}
+
+.glyph-canvas-wrapper canvas,
+.glyph-canvas-wrapper svg {
+  background: #ffffff;
+  border-radius: 4px;
+  cursor: crosshair;
+}
+
+/* Guidelines */
+.glyph-guidelines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.guideline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  opacity: 0.3;
+}
+.guideline-baseline { background: #e94560; }
+.guideline-ascender { background: #60a5fa; }
+.guideline-descender { background: #60a5fa; }
+.guideline-cap { background: #4ade80; }
+.guideline-x-height { background: #fbbf24; }
+
+/* Editor toolbar */
+.glyph-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 8px;
+}
+
+.glyph-tool-btn {
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.glyph-tool-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+.glyph-tool-btn.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+/* Brush size */
+.brush-size-slider {
+  width: 80px;
+  accent-color: var(--accent);
+}
+
+/* Color picker */
+.color-picker-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  border: 2px solid var(--border);
+  cursor: pointer;
+  padding: 0;
+}
+
+/* Vector editor specific */
+.vector-control-point {
+  fill: var(--accent);
+  stroke: #fff;
+  stroke-width: 1;
+  cursor: move;
+}
+.vector-control-point:hover {
+  fill: var(--accent-hover);
+}
+.vector-handle-line {
+  stroke: var(--accent);
+  stroke-width: 1;
+  stroke-dasharray: 3;
+  opacity: 0.5;
+}
+.vector-handle-point {
+  fill: #fff;
+  stroke: var(--accent);
+  stroke-width: 1;
+  cursor: move;
+  r: 4;
+}
+.vector-path-preview {
+  fill: var(--text-primary);
+  stroke: none;
+}
+.vector-path-outline {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1;
+  opacity: 0.5;
+}
+
+/* Glyph grid for font view */
+.glyph-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+  gap: 12px;
+}
+
+.glyph-grid-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-surface);
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.glyph-grid-item:hover {
+  border-color: var(--accent);
+  background: var(--bg-hover);
+}
+
+.glyph-grid-item .glyph-preview {
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.glyph-grid-item .glyph-preview img,
+.glyph-grid-item .glyph-preview svg {
+  max-width: 48px;
+  max-height: 48px;
+}
+
+.glyph-grid-item .glyph-label {
+  font-size: 11px;
+  color: var(--text-secondary);
+  text-align: center;
+  max-width: 80px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.glyph-grid-item .glyph-romanization {
+  font-size: 10px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
