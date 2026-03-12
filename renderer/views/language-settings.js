@@ -17,7 +17,10 @@ const LanguageSettingsView = {
     ];
 
     container.innerHTML = `
-      <h1>Language Settings</h1>
+      <div class="flex-between">
+        <h1>Language Settings</h1>
+        <button class="btn btn-sm" id="langsettings-help" title="Help">?</button>
+      </div>
       <p class="text-muted mb-16">Configure "${lang.name}"</p>
 
       <div class="card">
@@ -102,6 +105,9 @@ const LanguageSettingsView = {
       Sidebar.render();
       Toast.success('Settings saved');
     };
+
+    // Help
+    document.getElementById('langsettings-help').onclick = () => HelpSystem.show('language-settings');
 
     // Delete
     document.getElementById('lang-delete').onclick = async () => {

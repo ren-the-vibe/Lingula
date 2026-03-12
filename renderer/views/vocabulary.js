@@ -30,6 +30,7 @@ const VocabularyView = {
           <p class="text-muted">${lang.name} — ${words.length} word(s)</p>
         </div>
         <div class="flex-row">
+          <button class="btn btn-sm" id="vocab-help" title="Help">?</button>
           <button class="btn" id="vocab-import">Import</button>
           <button class="btn" id="vocab-export">Export</button>
           <button class="btn btn-primary" id="vocab-add">+ Add Word</button>
@@ -87,6 +88,9 @@ const VocabularyView = {
   },
 
   bindEvents(container, langId, pos) {
+    // Help
+    document.getElementById('vocab-help').onclick = () => HelpSystem.show('vocabulary');
+
     // Search
     const searchInput = document.getElementById('vocab-search');
     let searchTimeout;

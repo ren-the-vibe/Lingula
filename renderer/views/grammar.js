@@ -19,7 +19,10 @@ const GrammarView = {
     }
 
     container.innerHTML = `
-      <h1>Grammar</h1>
+      <div class="flex-between">
+        <h1>Grammar</h1>
+        <button class="btn btn-sm" id="grammar-help" title="Help">?</button>
+      </div>
       <p class="text-muted mb-16">${lang.name} — Word order: ${lang.word_order}</p>
 
       <div class="tabs">
@@ -130,6 +133,9 @@ const GrammarView = {
   },
 
   bindEvents(container, langId, pos) {
+    // Help
+    document.getElementById('grammar-help').onclick = () => HelpSystem.show('grammar');
+
     // Tab switching
     document.querySelectorAll('.tab[data-tab]').forEach(tab => {
       tab.onclick = () => {

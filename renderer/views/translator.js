@@ -15,7 +15,10 @@ const TranslatorView = {
     if (!this.targetLangId) this.targetLangId = langId || allLangs[1]?.id || allLangs[0]?.id;
 
     container.innerHTML = `
-      <h1>Translator</h1>
+      <div class="flex-between">
+        <h1>Translator</h1>
+        <button class="btn btn-sm" id="trans-help" title="Help">?</button>
+      </div>
       <p class="text-muted mb-16">Translate between any languages in your project</p>
 
       <div class="tabs">
@@ -177,6 +180,9 @@ const TranslatorView = {
   },
 
   bindEvents(container, allLangs) {
+    // Help
+    document.getElementById('trans-help').onclick = () => HelpSystem.show('translator');
+
     // Tab switching
     document.querySelectorAll('.tab[data-tab]').forEach(tab => {
       tab.onclick = () => {

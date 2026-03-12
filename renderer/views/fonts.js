@@ -29,6 +29,7 @@ const FontsView = {
           <p class="text-muted">${lang.name} &mdash; ${fonts.length} font(s)</p>
         </div>
         <div class="flex-row">
+          <button class="btn btn-sm" id="fonts-help" title="Help">?</button>
           <button class="btn btn-primary" id="font-create">+ New Font</button>
           ${currentFont ? `<button class="btn" id="font-export">Export TTF/OTF</button>` : ''}
         </div>
@@ -112,6 +113,9 @@ const FontsView = {
   },
 
   bindEvents(container, langId, fonts, currentFont) {
+    // Help
+    document.getElementById('fonts-help').onclick = () => HelpSystem.show('fonts');
+
     // Font tabs
     document.querySelectorAll('.tab[data-font-id]').forEach(tab => {
       tab.onclick = () => {

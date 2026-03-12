@@ -73,7 +73,27 @@ function buildAppMenu({ newProject, openProject, saveProject, saveProjectAs, rec
               type: 'info',
               title: 'About Lingula',
               message: 'Lingula — A Complete Conlang Creation Tool',
-              detail: 'Version 1.0.0\nCreate, manage, and use constructed languages.'
+              detail: [
+                'Version 1.0.0',
+                '',
+                'Create, manage, and use constructed languages with a full suite of tools:',
+                '',
+                '- Alphabet & Writing Systems: Define characters for alphabets, abjads, abugidas, syllabaries, logographic, and mixed systems with IPA transcription and diacritics support.',
+                '- Font System: Draw custom glyphs with freehand canvas (with tablet pressure sensitivity) or vector SVG editors. Export as TTF/OTF font files.',
+                '- Keyboard Mapper: Map physical keys to custom characters with Shift/Ctrl/Alt modifier layers.',
+                '- Text Editor: Type in your language with live glyph rendering, romanization display, and integrated spell checking.',
+                '- Grammar: Define parts of speech, grammar rules (morphology, syntax, phonology), and inflection/conjugation tables.',
+                '- Dictionary: Full vocabulary management with search, filter, sort, and JSON import/export.',
+                '- Pronunciation: Phoneme inventory, full IPA charts, and an interactive IPA symbol picker.',
+                '- Translator: Multi-level translation engine with phrase matching, custom rules, dictionary lookup, and n-gram statistics.',
+                '- Spell Checker: Dictionary-based checking with Levenshtein distance suggestions.',
+                '- Project Management: Save/load .lingula files, multiple languages per project, undo/redo, dark/light theme.',
+                '',
+                'Click the ? button on any page for context-sensitive help.',
+                '',
+                'Tech: Electron + Vanilla JS + SQLite + opentype.js',
+                'License: MIT'
+              ].join('\n')
             });
           }
         }

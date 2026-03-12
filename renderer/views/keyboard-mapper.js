@@ -46,6 +46,7 @@ const KeyboardMapperView = {
           <h1>Keyboard Mapper</h1>
           <p class="text-muted">${lang.name} — Map physical keys to characters</p>
         </div>
+        <button class="btn btn-sm" id="kbd-help" title="Help">?</button>
       </div>
 
       <div class="card mb-16">
@@ -139,6 +140,9 @@ const KeyboardMapperView = {
   },
 
   bindEvents(container, langId) {
+    // Help
+    document.getElementById('kbd-help').onclick = () => HelpSystem.show('keyboard');
+
     // Key selection
     document.querySelectorAll('.glyph-cell[data-key]').forEach(cell => {
       cell.onclick = () => {

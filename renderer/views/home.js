@@ -6,7 +6,10 @@ const HomeView = {
     const natlangs = languages.filter(l => !l.is_conlang);
 
     container.innerHTML = `
-      <h1>Dashboard</h1>
+      <div class="flex-between">
+        <h1>Dashboard</h1>
+        <button class="btn btn-sm" id="home-help" title="Help">?</button>
+      </div>
       <p class="text-muted mb-16">Manage your constructed languages and project settings.</p>
 
       <div class="flex-between mb-16">
@@ -143,6 +146,9 @@ const HomeView = {
         ]);
       };
     });
+
+    // Help
+    document.getElementById('home-help').onclick = () => HelpSystem.show('home');
 
     // Project actions
     document.getElementById('home-save').onclick = () => window.api.project.save();

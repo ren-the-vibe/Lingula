@@ -35,6 +35,7 @@ const AlphabetView = {
           </p>
         </div>
         <div class="flex-row">
+          <button class="btn btn-sm" id="alpha-help" title="Help">?</button>
           <button class="btn" id="alpha-add-group">+ Group</button>
           <button class="btn btn-primary" id="alpha-add-char">+ Character</button>
         </div>
@@ -149,6 +150,9 @@ const AlphabetView = {
   },
 
   bindEvents(container, langId, lang, groups, charTypes, groupTypes) {
+    // Help
+    document.getElementById('alpha-help').onclick = () => HelpSystem.show('alphabet');
+
     // Add group
     document.getElementById('alpha-add-group').onclick = () => {
       this.showGroupModal(langId, null, groupTypes, container, lang);

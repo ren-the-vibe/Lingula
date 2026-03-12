@@ -7,7 +7,10 @@ const SpellcheckerView = {
     const lang = await window.api.languages.get(langId);
 
     container.innerHTML = `
-      <h1>Spell Checker</h1>
+      <div class="flex-between">
+        <h1>Spell Checker</h1>
+        <button class="btn btn-sm" id="spell-help" title="Help">?</button>
+      </div>
       <p class="text-muted mb-16">${lang.name} — Check text against your dictionary</p>
 
       <div class="card">
@@ -20,6 +23,8 @@ const SpellcheckerView = {
 
       <div id="spell-results" class="mt-16"></div>
     `;
+
+    document.getElementById('spell-help').onclick = () => HelpSystem.show('spellchecker');
 
     document.getElementById('spell-check').onclick = async () => {
       const text = document.getElementById('spell-input').value;

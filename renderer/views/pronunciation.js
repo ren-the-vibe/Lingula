@@ -17,7 +17,10 @@ const PronunciationView = {
     }
 
     container.innerHTML = `
-      <h1>Pronunciation</h1>
+      <div class="flex-between">
+        <h1>Pronunciation</h1>
+        <button class="btn btn-sm" id="pron-help" title="Help">?</button>
+      </div>
       <p class="text-muted mb-16">${lang.name} — Phoneme inventory and IPA chart</p>
 
       <div class="tabs">
@@ -181,6 +184,9 @@ const PronunciationView = {
   },
 
   bindEvents(container) {
+    // Help
+    document.getElementById('pron-help').onclick = () => HelpSystem.show('pronunciation');
+
     // Tab switching
     document.querySelectorAll('.tab[data-tab]').forEach(tab => {
       tab.onclick = () => {

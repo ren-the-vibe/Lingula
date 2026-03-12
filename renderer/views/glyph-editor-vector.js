@@ -38,6 +38,7 @@ const GlyphEditorVectorView = {
           <p class="text-muted text-sm">Font: ${font.name} &mdash; Vector Mode</p>
         </div>
         <div class="flex-row">
+          <button class="btn btn-sm" id="vec-help" title="Help">?</button>
           <button class="btn" id="vec-back">Back to Font</button>
           <button class="btn btn-primary" id="vec-save">Save Glyph</button>
         </div>
@@ -227,6 +228,10 @@ const GlyphEditorVectorView = {
 
   bindEvents(container, font, char) {
     const svg = this.svgEl;
+    let activePointerId = null;
+
+    // Prevent touch defaults on SVG
+    svg.style.touchAction = 'none';
 
     // Tool selection
     document.querySelectorAll('.glyph-tool-btn[data-tool]').forEach(btn => {
@@ -237,13 +242,15 @@ const GlyphEditorVectorView = {
       };
     });
 
-    // SVG click — add point or select
-    svg.onpointerdown = (e) => {
+    // SVG pointer down — add point or select
+    svg.addEventListener('pointerdown', (e) => {
+      if (activePointerId !== null && activePointerId !== e.pointerId) return;
+      activePointerId = e.pointerId;
+
       const target = e.target;
       const pos = this.getSVGPoint(e);
 
       if (target.dataset?.idx !== undefined) {
-        // Clicked on a control point
         const idx = parseInt(target.dataset.idx);
         const handle = target.dataset.handle;
 
@@ -252,6 +259,7 @@ const GlyphEditorVectorView = {
           this.points.splice(idx, 1);
           this.selectedPoint = -1;
           this.updatePath();
+          activePointerId = null;
           return;
         }
 
@@ -269,7 +277,6 @@ const GlyphEditorVectorView = {
         if (this.points.length === 0) {
           this.points.push({ type: 'M', x: pos.x, y: pos.y });
         } else {
-          // If shift is held, add a curve point
           if (e.shiftKey) {
             const prev = this.points[this.points.length - 1];
             const midX = (prev.x + pos.x) / 2;
@@ -291,9 +298,10 @@ const GlyphEditorVectorView = {
         this.updatePath();
         this.updatePointInfo();
       }
-    };
+      activePointerId = null;
+    });
 
-    svg.onpointermove = (e) => {
+    svg.addEventListener('pointermove', (e) => {
       if (!this.isDragging || this.selectedPoint < 0) return;
       const pos = this.getSVGPoint(e);
       const p = this.points[this.selectedPoint];
@@ -303,22 +311,24 @@ const GlyphEditorVectorView = {
       } else if (this.selectedHandle === 'h2') {
         p.cx2 = pos.x; p.cy2 = pos.y;
       } else {
-        // Move main point
         const dx = pos.x - p.x;
         const dy = pos.y - p.y;
         p.x = pos.x;
         p.y = pos.y;
-        // Move handles with point
         if (p.cx1 !== undefined) { p.cx1 += dx; p.cy1 += dy; }
         if (p.cx2 !== undefined) { p.cx2 += dx; p.cy2 += dy; }
       }
       this.updatePath();
       this.updatePointInfo();
-    };
+    });
 
-    svg.onpointerup = () => {
+    const finishDrag = (e) => {
       this.isDragging = false;
+      activePointerId = null;
     };
+    svg.addEventListener('pointerup', finishDrag);
+    svg.addEventListener('pointercancel', finishDrag);
+    svg.addEventListener('lostpointercapture', finishDrag);
 
     // Close path
     document.getElementById('vec-close-path').onclick = () => {
@@ -388,6 +398,11 @@ const GlyphEditorVectorView = {
 
     // Back
     document.getElementById('vec-back').onclick = () => App.navigate('fonts');
+
+    // Help
+    document.getElementById('vec-help').onclick = () => {
+      HelpSystem.show('glyph-editor-vector');
+    };
 
     // Keyboard shortcuts
     document.onkeydown = (e) => {

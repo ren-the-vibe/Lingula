@@ -1,13 +1,15 @@
-// Canvas-based glyph editor (freehand drawing)
+// Canvas-based glyph editor (freehand drawing) — with drawing tablet support
 const GlyphEditorCanvasView = {
   canvas: null,
   ctx: null,
   isDrawing: false,
+  activePointerId: null,
   tool: 'brush',
   brushSize: 4,
   brushColor: '#000000',
+  pressureEnabled: true,
   strokes: [],
-  currentStroke: [],
+  currentStroke: null,
   undoStack: [],
   redoStack: [],
   fontId: null,
@@ -33,6 +35,7 @@ const GlyphEditorCanvasView = {
           <p class="text-muted text-sm">Font: ${font.name} &mdash; Canvas Mode</p>
         </div>
         <div class="flex-row">
+          <button class="btn btn-sm" id="glyph-help" title="Help">?</button>
           <button class="btn" id="glyph-back">Back to Font</button>
           <button class="btn btn-primary" id="glyph-save">Save Glyph</button>
         </div>
@@ -51,13 +54,19 @@ const GlyphEditorCanvasView = {
             <label class="text-sm text-muted">Color:</label>
             <input type="color" id="brush-color" value="${this.brushColor}" class="color-picker-btn">
             <div class="toolbar-separator"></div>
+            <label class="text-sm text-muted">
+              <input type="checkbox" id="pressure-toggle" ${this.pressureEnabled ? 'checked' : ''}> Pressure
+            </label>
+            <div class="toolbar-separator"></div>
             <button class="glyph-tool-btn" id="glyph-undo">Undo</button>
             <button class="glyph-tool-btn" id="glyph-redo">Redo</button>
             <button class="glyph-tool-btn" id="glyph-clear">Clear</button>
           </div>
           <div class="glyph-canvas-wrapper">
-            <canvas id="glyph-canvas" width="${this.canvasSize}" height="${this.canvasSize}"></canvas>
+            <canvas id="glyph-canvas" width="${this.canvasSize}" height="${this.canvasSize}"
+              style="touch-action: none;"></canvas>
           </div>
+          <div id="input-device-info" class="text-sm text-muted mt-8"></div>
         </div>
 
         <div class="glyph-editor-sidebar">
@@ -98,6 +107,8 @@ const GlyphEditorCanvasView = {
     this.strokes = [];
     this.undoStack = [];
     this.redoStack = [];
+    this.isDrawing = false;
+    this.activePointerId = null;
 
     // Fill white background
     this.ctx.fillStyle = '#ffffff';
@@ -185,74 +196,130 @@ const GlyphEditorCanvasView = {
     this.drawGuidelines();
 
     for (const stroke of this.strokes) {
-      if (stroke.points.length < 2) continue;
-      this.ctx.beginPath();
-      this.ctx.strokeStyle = stroke.eraser ? '#ffffff' : (stroke.color || '#000000');
-      this.ctx.lineWidth = stroke.size || 4;
-      this.ctx.lineCap = 'round';
-      this.ctx.lineJoin = 'round';
-      this.ctx.moveTo(stroke.points[0].x, stroke.points[0].y);
-      for (let i = 1; i < stroke.points.length; i++) {
-        this.ctx.lineTo(stroke.points[i].x, stroke.points[i].y);
-      }
-      this.ctx.stroke();
+      this.drawStroke(stroke);
     }
+  },
+
+  drawStroke(stroke) {
+    if (!stroke.points || stroke.points.length < 2) return;
+    const ctx = this.ctx;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    const color = stroke.eraser ? '#ffffff' : (stroke.color || '#000000');
+    ctx.strokeStyle = color;
+
+    for (let i = 1; i < stroke.points.length; i++) {
+      const prev = stroke.points[i - 1];
+      const curr = stroke.points[i];
+      // Per-segment pressure-varying width
+      const pressure = this.pressureEnabled && curr.pressure != null ? curr.pressure : 1;
+      ctx.lineWidth = (stroke.size || 4) * Math.max(0.2, pressure);
+      ctx.beginPath();
+      ctx.moveTo(prev.x, prev.y);
+      ctx.lineTo(curr.x, curr.y);
+      ctx.stroke();
+    }
+  },
+
+  getPos(e) {
+    const rect = this.canvas.getBoundingClientRect();
+    const scaleX = this.canvas.width / rect.width;
+    const scaleY = this.canvas.height / rect.height;
+    return {
+      x: (e.clientX - rect.left) * scaleX,
+      y: (e.clientY - rect.top) * scaleY,
+      pressure: e.pressure != null ? e.pressure : 0.5
+    };
   },
 
   bindEvents(container, font, char) {
     const canvas = this.canvas;
 
-    // Drawing
-    const getPos = (e) => {
-      const rect = canvas.getBoundingClientRect();
-      const scaleX = canvas.width / rect.width;
-      const scaleY = canvas.height / rect.height;
-      return {
-        x: (e.clientX - rect.left) * scaleX,
-        y: (e.clientY - rect.top) * scaleY
-      };
-    };
+    // Prevent default touch actions on canvas
+    canvas.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+    canvas.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+    canvas.addEventListener('touchend', (e) => e.preventDefault(), { passive: false });
 
-    canvas.onpointerdown = (e) => {
+    // Pointer down — start a stroke
+    canvas.addEventListener('pointerdown', (e) => {
+      // If already drawing with another pointer, ignore
+      if (this.isDrawing && this.activePointerId !== null && this.activePointerId !== e.pointerId) return;
+
       this.isDrawing = true;
-      const pos = getPos(e);
+      this.activePointerId = e.pointerId;
+      canvas.setPointerCapture(e.pointerId);
+
+      const pos = this.getPos(e);
       this.currentStroke = {
         points: [pos],
         color: this.tool === 'eraser' ? '#ffffff' : this.brushColor,
         size: this.brushSize,
         eraser: this.tool === 'eraser'
       };
-      canvas.setPointerCapture(e.pointerId);
-    };
 
-    canvas.onpointermove = (e) => {
-      if (!this.isDrawing) return;
-      const pos = getPos(e);
-      this.currentStroke.points.push(pos);
-
-      // Draw current segment
-      const pts = this.currentStroke.points;
-      this.ctx.beginPath();
-      this.ctx.strokeStyle = this.currentStroke.color;
-      this.ctx.lineWidth = this.currentStroke.size;
-      this.ctx.lineCap = 'round';
-      this.ctx.lineJoin = 'round';
-      if (pts.length >= 2) {
-        this.ctx.moveTo(pts[pts.length - 2].x, pts[pts.length - 2].y);
-        this.ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
+      // Show input device info
+      const info = document.getElementById('input-device-info');
+      if (info) {
+        const type = e.pointerType || 'unknown';
+        info.textContent = `Input: ${type}${type === 'pen' ? ' (pressure ' + (this.pressureEnabled ? 'on' : 'off') + ')' : ''}`;
       }
-      this.ctx.stroke();
-    };
+    });
 
-    canvas.onpointerup = () => {
-      if (!this.isDrawing) return;
+    // Pointer move — continue stroke with coalesced events
+    canvas.addEventListener('pointermove', (e) => {
+      if (!this.isDrawing || this.activePointerId !== e.pointerId) return;
+
+      // Use coalesced events for smoother strokes (tablet support)
+      const events = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+      for (const ce of events) {
+        const pos = this.getPos(ce);
+        this.currentStroke.points.push(pos);
+
+        // Draw current segment incrementally
+        const pts = this.currentStroke.points;
+        if (pts.length >= 2) {
+          const prev = pts[pts.length - 2];
+          const curr = pts[pts.length - 1];
+          const pressure = this.pressureEnabled && curr.pressure != null ? curr.pressure : 1;
+          this.ctx.beginPath();
+          this.ctx.strokeStyle = this.currentStroke.color;
+          this.ctx.lineWidth = (this.currentStroke.size || 4) * Math.max(0.2, pressure);
+          this.ctx.lineCap = 'round';
+          this.ctx.lineJoin = 'round';
+          this.ctx.moveTo(prev.x, prev.y);
+          this.ctx.lineTo(curr.x, curr.y);
+          this.ctx.stroke();
+        }
+      }
+    });
+
+    // Pointer up — finish stroke
+    const finishStroke = (e) => {
+      if (!this.isDrawing || this.activePointerId !== e.pointerId) return;
       this.isDrawing = false;
-      if (this.currentStroke.points.length > 1) {
-        this.undoStack.push([...this.strokes]);
+      this.activePointerId = null;
+
+      if (this.currentStroke && this.currentStroke.points.length > 1) {
+        // Deep copy for undo stack
+        this.undoStack.push(JSON.parse(JSON.stringify(this.strokes)));
         this.redoStack = [];
         this.strokes.push(this.currentStroke);
       }
-      this.currentStroke = [];
+      this.currentStroke = null;
+    };
+
+    canvas.addEventListener('pointerup', finishStroke);
+    canvas.addEventListener('pointercancel', finishStroke);
+    canvas.addEventListener('lostpointercapture', (e) => {
+      // Safety: if we lose capture, end the stroke
+      if (this.isDrawing && this.activePointerId === e.pointerId) {
+        finishStroke(e);
+      }
+    });
+
+    // Pressure toggle
+    document.getElementById('pressure-toggle').onchange = (e) => {
+      this.pressureEnabled = e.target.checked;
     };
 
     // Tools
@@ -278,7 +345,7 @@ const GlyphEditorCanvasView = {
     // Undo
     document.getElementById('glyph-undo').onclick = () => {
       if (this.undoStack.length === 0) return;
-      this.redoStack.push([...this.strokes]);
+      this.redoStack.push(JSON.parse(JSON.stringify(this.strokes)));
       this.strokes = this.undoStack.pop();
       this.redrawStrokes();
     };
@@ -286,7 +353,7 @@ const GlyphEditorCanvasView = {
     // Redo
     document.getElementById('glyph-redo').onclick = () => {
       if (this.redoStack.length === 0) return;
-      this.undoStack.push([...this.strokes]);
+      this.undoStack.push(JSON.parse(JSON.stringify(this.strokes)));
       this.strokes = this.redoStack.pop();
       this.redrawStrokes();
     };
@@ -295,7 +362,7 @@ const GlyphEditorCanvasView = {
     document.getElementById('glyph-clear').onclick = async () => {
       const confirmed = await Modal.confirm('Clear Canvas', 'Clear all strokes?');
       if (!confirmed) return;
-      this.undoStack.push([...this.strokes]);
+      this.undoStack.push(JSON.parse(JSON.stringify(this.strokes)));
       this.strokes = [];
       this.redrawStrokes();
     };
@@ -306,7 +373,6 @@ const GlyphEditorCanvasView = {
 
     // Save
     document.getElementById('glyph-save').onclick = async () => {
-      // Get canvas as data URL
       const dataUrl = canvas.toDataURL('image/png');
       await window.api.glyphs.upsert({
         font_id: this.fontId,
@@ -326,6 +392,11 @@ const GlyphEditorCanvasView = {
     // Back
     document.getElementById('glyph-back').onclick = () => {
       App.navigate('fonts');
+    };
+
+    // Help
+    document.getElementById('glyph-help').onclick = () => {
+      HelpSystem.show('glyph-editor-canvas');
     };
 
     // Keyboard shortcuts

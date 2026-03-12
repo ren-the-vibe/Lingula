@@ -31,7 +31,10 @@ const TextEditorView = {
     }
 
     container.innerHTML = `
-      <h1>Text Editor</h1>
+      <div class="flex-between">
+        <h1>Text Editor</h1>
+        <button class="btn btn-sm" id="te-help" title="Help">?</button>
+      </div>
       <p class="text-muted mb-8">${lang.name} — Type using your custom keyboard layout</p>
 
       <div class="text-editor-wrapper">
@@ -163,6 +166,9 @@ const TextEditorView = {
   },
 
   bindEvents(container) {
+    // Help
+    document.getElementById('te-help').onclick = () => HelpSystem.show('text-editor');
+
     const contentEl = document.getElementById('te-content');
 
     // Keyboard input
