@@ -141,8 +141,21 @@ ipcMain.handle('project:getCurrent', () => currentProjectPath);
 
 // --- App lifecycle ---
 app.whenReady().then(() => {
-  // Start with in-memory DB (untitled project)
-  initDatabase(':memory:');
+  try {
+    // Start with in-memory DB (untitled project)
+    initDatabase(':memory:');
+  } catch (err) {
+    dialog.showErrorBox(
+      'Database Error',
+      `Failed to initialize the database.\n\n` +
+      `This usually means the native module "better-sqlite3" needs to be rebuilt for Electron.\n\n` +
+      `Fix: Run the following in your project directory:\n` +
+      `  npx electron-rebuild\n\n` +
+      `Error: ${err.message}`
+    );
+    app.quit();
+    return;
+  }
   registerAllHandlers();
   createWindow();
   updateMenu();
